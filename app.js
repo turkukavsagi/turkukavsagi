@@ -2,7 +2,7 @@
 //
 // Yeni ilçe eklemek için aynı yapıda bir blok eklemek yeterli; anahtar (ör. "tonya")
 // haritadaki ilçenin adıyla aynı olmalı, harita o ilçeyi kendiliğinden oynanabilir yapar.
-//   turkuAdi : başarıda ekranda yazan türkü adı
+//   turkuAdi : kavşağın ortasında yazan ve ses çubuğunda görünen türkü adı
 //   turkuTuru: (isteğe bağlı) türkünün türü, adın yanında parantez içinde görünür
 //   turku    : ses dosyasının yolu -> "ses" klasörüne koy (ör. ses/macka.mp3)
 //   sorular  : en fazla 4 soru (4 çıkış). ipucu = kutuda yazan soru, cevap = sürüklenen kelime
@@ -77,6 +77,7 @@ function openPuzzle(districtKey) {
     document.getElementById('district-title').innerText = currentDistrictData.title;
     resetTurku();
     placeSpots();
+    setCenterTitle(currentDistrictData.turkuAdi);
     
     // İpuçlarını yerleştir
     const slots = document.querySelectorAll('.road-slot');
@@ -107,6 +108,36 @@ function openPuzzle(districtKey) {
 
     // Ekran görünür olduktan sonra kavşağı ekrana sığdır
     fitBoard();
+
+    // İlçeye tıklanır tıklanmaz türkü çalmaya başlar
+    playTurku();
+}
+
+// Kavşağın ortasındaki dairede türkü adını (kelime kelime satırlara bölerek) yaz
+function setCenterTitle(text) {
+    const el = document.getElementById('center-title');
+    if (!el) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const lines = [];
+    let cur = '';
+    text.split(/\s+/).forEach(word => {
+        if (cur && (cur + ' ' + word).length > 13) { lines.push(cur); cur = word; }
+        else { cur = cur ? cur + ' ' + word : word; }
+    });
+    if (cur) lines.push(cur);
+    lines.unshift('♪');
+
+    el.textContent = '';
+    const step = 15;
+    const startY = 270 - ((lines.length - 1) * step) / 2;
+    lines.forEach((line, i) => {
+        const t = document.createElementNS(NS, 'tspan');
+        t.setAttribute('x', '450');
+        t.setAttribute('y', String(startY + i * step));
+        if (i === 0) t.setAttribute('font-size', '16');
+        t.textContent = line;
+        el.appendChild(t);
+    });
 }
 
 // Kavşağın etrafındaki 4 yeşil alana kelimelerin görsellerini koy
@@ -344,12 +375,10 @@ function checkAnswers() {
             origin: { y: 0.6 }
         });
 
-        // Türküyü çal (alert'ten önce, tıklama izni hâlâ geçerliyken)
         // Yeşil alanlardaki görsellerin altında kelimelerin adı görünsün
         document.getElementById('board').classList.add('solved');
-        playTurku();
 
-        alert("🎉 Harikasın! Tüm bilmeceleri doğru çözdün. Yöresel türkü çalmaya başlıyor!");
+        alert("🎉 Harikasın! Tüm bilmeceleri doğru çözdün.");
         
     } else {
         alert("❌ Eksik veya yanlış eşleştirme var. Kutucukları kontrol edip tekrar dene!");
